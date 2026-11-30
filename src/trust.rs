@@ -222,11 +222,7 @@ pub(crate) fn is_trusted(main_worktree_path: &Path, config: &Config) -> Result<b
             message: e.to_string(),
         })?;
 
-    if entry.main_worktree_path != canonical_path {
-        return Ok(false);
-    }
-
-    Ok(true)
+    Ok(entry.main_worktree_path == canonical_path)
 }
 
 /// Read a trust entry for a repository to get previous configuration snapshot.
