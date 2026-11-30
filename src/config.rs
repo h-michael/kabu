@@ -1074,16 +1074,9 @@ fn expand_branch_variable(var: &str, env: &BranchTemplateEnv) -> String {
         "repository" => env.repository.clone(),
         _ if var.starts_with("strftime(") && var.ends_with(')') => {
             let format_str = &var[9..var.len() - 1];
-            // Try to format with chrono, fallback to literal if format is invalid
-            let formatted = chrono::Local::now().format(format_str);
-            let mut result = String::new();
-            match std::fmt::write(&mut result, format_args!("{}", formatted)) {
-                Ok(_) => result,
-                Err(_) => {
-                    // Invalid format string, return as literal
-                    format!("{{{}}}", var)
-                }
-            }
+            // Invalid format string, return as literal
+            jiff::fmt::strtime::format(format_str, &jiff::ZonedDateTime::now())
+                .unwrap_or_else(|_| format!("{{{}}}", var))
         }
         _ => {
             format!("{{{}}}", var)
