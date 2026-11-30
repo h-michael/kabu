@@ -37,7 +37,6 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -222,11 +221,7 @@ pub(crate) fn is_trusted(main_worktree_path: &Path, config: &Config) -> Result<b
             message: e.to_string(),
         })?;
 
-    if entry.main_worktree_path != canonical_path {
-        return Ok(false);
-    }
-
-    Ok(true)
+    Ok(entry.main_worktree_path == canonical_path)
 }
 
 /// Read a trust entry for a repository to get previous configuration snapshot.
@@ -284,6 +279,17 @@ pub(crate) fn read_trust_entry(main_worktree_path: &Path) -> Result<Option<Trust
     }
 }
 
+/// Current time as RFC 3339 in UTC.
+///
+/// Uses an explicit `+00:00` offset instead of jiff's default `Z` so new
+/// entries match the format written by earlier versions (chrono's
+/// `to_rfc3339`).
+fn now_rfc3339() -> String {
+    jiff::Timestamp::now()
+        .display_with_offset(jiff::tz::Offset::UTC)
+        .to_string()
+}
+
 /// Trust configuration for a repository by marking it as reviewed and approved.
 ///
 /// Creates a trust file at `~/.local/share/kabu/trusted/v1/{primary-worktree-dir}/{hash}.yaml`
@@ -338,7 +344,7 @@ pub(crate) fn trust(main_worktree_path: &Path, config: &Config) -> Result<()> {
     let entry = TrustEntry {
         version: TRUST_VERSION,
         main_worktree_path: canonical_path,
-        trusted_at: Utc::now().to_rfc3339(),
+        trusted_at: now_rfc3339(),
         config_snapshot: snapshot,
     };
 
@@ -822,7 +828,7 @@ mod tests {
         let fake_entry = TrustEntry {
             version: TRUST_VERSION,
             main_worktree_path: temp_dir2.path().canonicalize().unwrap(),
-            trusted_at: chrono::Utc::now().to_rfc3339(),
+            trusted_at: now_rfc3339(),
             config_snapshot: snapshot,
         };
         let content = serde_yaml::to_string(&fake_entry).unwrap();
