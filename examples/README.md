@@ -15,7 +15,6 @@ This directory is organized by task so you can pick one file and start quickly.
 | [`hooks-safe.yaml`](hooks-safe.yaml) | Hook lifecycle + trust model | Setup/cleanup automation | Unix + Windows |
 | [`nodejs-bootstrap.yaml`](nodejs-bootstrap.yaml) | Node.js bootstrap hooks | npm-based projects | Unix + Windows |
 | [`rust-bootstrap.yaml`](rust-bootstrap.yaml) | Rust bootstrap hooks | cargo-based projects | Unix + Windows |
-| [`mise-direnv.yaml`](mise-direnv.yaml) | mise + direnv automation | Toolchain + env bootstrap | Unix + Windows |
 | [`coding-agent.yaml`](coding-agent.yaml) | Coding-agent dotfile sharing | Personal local AI tooling | All |
 
 ## Suggested Flow
