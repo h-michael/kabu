@@ -178,3 +178,106 @@ fn test_remove_multiple_worktrees() {
     assert!(!wt1_path.exists());
     assert!(!wt2_path.exists());
 }
+
+#[test]
+fn test_remove_refuses_local_commits_on_branch_without_upstream() {
+    let mut repo = TestRepo::with_config(MINIMAL_CONFIG);
+    repo.add_origin();
+    let worktree_path = repo.worktree_path("no-upstream");
+
+    repo.kabu()
+        .args(["add", worktree_path.to_str().unwrap(), "-b", "no-upstream"])
+        .assert()
+        .success();
+    repo.register_worktree(worktree_path.clone());
+
+    repo.git(
+        &worktree_path,
+        &["commit", "--allow-empty", "-m", "local only"],
+    );
+
+    repo.kabu()
+        .args(["remove", worktree_path.to_str().unwrap()])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("unpushed"));
+
+    assert!(worktree_path.exists());
+}
+
+#[test]
+fn test_remove_allows_branch_pushed_without_upstream() {
+    let mut repo = TestRepo::with_config(MINIMAL_CONFIG);
+    repo.add_origin();
+    let worktree_path = repo.worktree_path("pushed-no-upstream");
+
+    repo.kabu()
+        .args([
+            "add",
+            worktree_path.to_str().unwrap(),
+            "-b",
+            "pushed-no-upstream",
+        ])
+        .assert()
+        .success();
+    repo.register_worktree(worktree_path.clone());
+
+    repo.git(&worktree_path, &["commit", "--allow-empty", "-m", "pushed"]);
+    repo.git(&worktree_path, &["push", "origin", "pushed-no-upstream"]);
+
+    repo.kabu()
+        .args(["remove", worktree_path.to_str().unwrap()])
+        .assert()
+        .success();
+
+    repo.clear_registered_worktrees();
+    assert!(!worktree_path.exists());
+}
+
+#[test]
+fn test_remove_refuses_local_commits_on_detached_head() {
+    let mut repo = TestRepo::with_config(MINIMAL_CONFIG);
+    repo.add_origin();
+    let worktree_path = repo.worktree_path("detached");
+
+    repo.kabu()
+        .args(["add", "--detach", worktree_path.to_str().unwrap()])
+        .assert()
+        .success();
+    repo.register_worktree(worktree_path.clone());
+
+    repo.git(
+        &worktree_path,
+        &["commit", "--allow-empty", "-m", "detached commit"],
+    );
+
+    repo.kabu()
+        .args(["remove", worktree_path.to_str().unwrap()])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("unpushed"));
+
+    assert!(worktree_path.exists());
+}
+
+#[test]
+fn test_remove_ignores_local_commits_when_repo_has_no_remote() {
+    let mut repo = TestRepo::with_config(MINIMAL_CONFIG);
+    let worktree_path = repo.worktree_path("no-remote");
+
+    repo.kabu()
+        .args(["add", worktree_path.to_str().unwrap(), "-b", "no-remote"])
+        .assert()
+        .success();
+    repo.register_worktree(worktree_path.clone());
+
+    repo.git(&worktree_path, &["commit", "--allow-empty", "-m", "local"]);
+
+    repo.kabu()
+        .args(["remove", worktree_path.to_str().unwrap()])
+        .assert()
+        .success();
+
+    repo.clear_registered_worktrees();
+    assert!(!worktree_path.exists());
+}
