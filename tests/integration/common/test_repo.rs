@@ -69,6 +69,20 @@ impl TestRepo {
         run_git(&self.repo_path, &["commit", "-m", message]);
     }
 
+    /// Add a bare repository as `origin` and push the current branch to it
+    pub fn add_origin(&self) {
+        let remote = self.temp_dir.path().join("origin.git");
+        let remote = remote.to_str().expect("non-UTF-8 temp path");
+        run_git(self.temp_dir.path(), &["init", "--bare", remote]);
+        run_git(&self.repo_path, &["remote", "add", "origin", remote]);
+        run_git(&self.repo_path, &["push", "origin", "HEAD"]);
+    }
+
+    /// Run a git command in the given directory, panicking on failure
+    pub fn git(&self, dir: &Path, args: &[&str]) {
+        run_git(dir, args);
+    }
+
     /// Get a kabu Command configured for this repository
     pub fn kabu(&self) -> Command {
         let mut cmd = Command::cargo_bin("kabu").expect("Failed to find kabu binary");

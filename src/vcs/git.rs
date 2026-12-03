@@ -552,7 +552,7 @@ pub(crate) fn worktree_unpushed_commits(worktree_path: &std::path::Path) -> Resu
         .output();
 
     if !matches!(upstream, Ok(ref output) if output.status.success()) {
-        return check_unpushed_against_remote(worktree_path);
+        return unpushed_against_any_remote(worktree_path);
     }
 
     let output = Command::new("git")
@@ -570,63 +570,34 @@ pub(crate) fn worktree_unpushed_commits(worktree_path: &std::path::Path) -> Resu
     parse_log_output(&output.stdout)
 }
 
-fn check_unpushed_against_remote(worktree_path: &std::path::Path) -> Result<UnpushedInfo> {
-    let branch_output = Command::new("git")
-        .args(["rev-parse", "--abbrev-ref", "HEAD"])
+/// Without an upstream there is no single ref to compare against, so count the
+/// commits on HEAD that no remote-tracking ref contains. This still reports a
+/// branch that was never pushed and new commits on a detached HEAD.
+fn unpushed_against_any_remote(worktree_path: &std::path::Path) -> Result<UnpushedInfo> {
+    let not_unpushed = UnpushedInfo {
+        has_unpushed: false,
+        count: 0,
+    };
+
+    let remotes = Command::new("git")
+        .args(["remote"])
         .current_dir(worktree_path)
         .output()?;
 
-    if !branch_output.status.success() {
-        return Ok(UnpushedInfo {
-            has_unpushed: false,
-            count: 0,
-        });
-    }
-
-    let branch = String::from_utf8_lossy(&branch_output.stdout)
-        .trim()
-        .to_string();
-
-    if branch == "HEAD" {
-        return Ok(UnpushedInfo {
-            has_unpushed: false,
-            count: 0,
-        });
-    }
-
-    let remote_output = Command::new("git")
-        .args(["config", "--get", &format!("branch.{}.remote", branch)])
-        .current_dir(worktree_path)
-        .output()?;
-
-    if !remote_output.status.success() {
-        return Ok(UnpushedInfo {
-            has_unpushed: false,
-            count: 0,
-        });
-    }
-
-    let remote = String::from_utf8_lossy(&remote_output.stdout)
-        .trim()
-        .to_string();
-
-    let remote_ref = format!("{}/{}", remote, branch);
-    let check = Command::new("git")
-        .args(["rev-parse", "--verify", &remote_ref])
-        .current_dir(worktree_path)
-        .output();
-
-    if !matches!(check, Ok(ref output) if output.status.success()) {
-        return Ok(UnpushedInfo {
-            has_unpushed: false,
-            count: 0,
-        });
+    // With no remote configured, `--not --remotes` excludes nothing and every
+    // commit in history would count as unpushed.
+    if !remotes.status.success() || parse_output_lines(&remotes.stdout).is_empty() {
+        return Ok(not_unpushed);
     }
 
     let output = Command::new("git")
-        .args(["log", "--oneline", &format!("{}..HEAD", remote_ref)])
+        .args(["rev-list", "HEAD", "--not", "--remotes"])
         .current_dir(worktree_path)
         .output()?;
+
+    if !output.status.success() {
+        return Ok(not_unpushed);
+    }
 
     parse_log_output(&output.stdout)
 }

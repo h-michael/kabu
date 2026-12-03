@@ -187,7 +187,7 @@ kabu untrust
 `kabu remove` warns about:
 
 - Uncommitted changes
-- Unpushed commits (git)
+- Unpushed commits (git): commits ahead of the upstream branch, or, when there is no upstream (including detached HEAD), commits not on any remote-tracking branch. Repositories without a remote are not checked.
 - Commits not on remote bookmarks (jj)
 
 Use `--force` only when you intentionally want to bypass checks.
