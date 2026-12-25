@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.8.0](https://github.com/h-michael/kabu/compare/v0.7.1..v0.8.0) - 2026-12-25
+
+
+- **fix**: Remove Windows-only code unreachable outside tests - ([e02bfa0](https://github.com/h-michael/kabu/commit/e02bfa0b499bb57ad94408e2921ef888be7b39d2))
+- **feat**(link): Add exclude patterns for glob link entries - ([f78a548](https://github.com/h-michael/kabu/commit/f78a548d54ce311a384281d6ea4216f148f9e6dc))
+- **docs**(examples): Link .claude selectively, copy CLAUDE.md/rules - ([270d1df](https://github.com/h-michael/kabu/commit/270d1df28d3b7d9a78a5ac26874ec71d33c4c942))
+- **fix**: Refuse writes that escape the worktree via a symlink - ([76ca625](https://github.com/h-michael/kabu/commit/76ca62590e1f17de4d2a2e3bf43a18e226f3e4b8))
+- **fix**: Only flag a symlinked ancestor as escaping the worktree - ([3cb794c](https://github.com/h-michael/kabu/commit/3cb794c87549bc0481ba9c4988537b63bf7327c9))
+- **feat**: Allow on_conflict to vary by conflict kind - ([8f96f2a](https://github.com/h-michael/kabu/commit/8f96f2a23517bb6a7d0e2b7447a620c5e061c826))
+- **feat**: Add setup subcommand to re-run mkdir/link/copy - ([9b46fa7](https://github.com/h-michael/kabu/commit/9b46fa7e52eac9cf2fbf9ab239d19392c8efab0c))
+- **feat**: Summarize clean link/copy operations per config entry - ([76bd920](https://github.com/h-michael/kabu/commit/76bd920ca1ad596555271aab7937598d09bfcc38))
+- **fix**: State that no worktree was created on untrusted-hooks abort - ([03b5e5c](https://github.com/h-michael/kabu/commit/03b5e5cd22e40a4a6cb071805ccd908329767fcd))
+- **fix**: Make kabu setup idempotent and dry-run non-destructive - ([380c749](https://github.com/h-michael/kabu/commit/380c7493d33d114039c8ab8fe3c566d8d2fde50a))
+- **fix**: Report already-linked targets in dry-run too - ([01957c8](https://github.com/h-michael/kabu/commit/01957c85d02c93def42e25620c023b674252abee))
+- **feat**: Treat a copy target with matching content as up to date - ([00df862](https://github.com/h-michael/kabu/commit/00df862cb694c8d8c8ec60ef2f8ca4dc8d38c23c))
+- **chore**(ci): Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 - ([9966aa0](https://github.com/h-michael/kabu/commit/9966aa07e3539946a4da822075cc1902937f04e0))
+- **chore**(ci): Bump softprops/action-gh-release from 3.0.2 to 3.0.3 - ([8de1026](https://github.com/h-michael/kabu/commit/8de1026be3601db2347e107fe8f7fb717f38e92e))
+- **chore**(ci): Bump orhun/git-cliff-action from 4.8.0 to 4.9.0 - ([85dc9ce](https://github.com/h-michael/kabu/commit/85dc9ce8879d69afd0839ad3ef1e442e53006fa1))
+- **chore**(deny): Ignore unsafe-libyaml advisory - ([3493679](https://github.com/h-michael/kabu/commit/3493679fc2a8677b7a5acab27a53f2cd5490fa99))
+- **fix**(add): Resolve path_template against repo root - ([d7b7dc0](https://github.com/h-michael/kabu/commit/d7b7dc0954e635518e9e639f07f8d82f206b890b))
+- **chore**(ci): Bump orhun/git-cliff-action from 4.9.0 to 4.9.1 - ([eb1390d](https://github.com/h-michael/kabu/commit/eb1390d488b2a89c24a7db51dae9abffc9030a07))
+- **chore**(ci): Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 - ([ee252e0](https://github.com/h-michael/kabu/commit/ee252e03a43487e41fee5a5d8590f23a83d5f7f6))
+- **fix**: Use exact tmux target in config template - ([0a39348](https://github.com/h-michael/kabu/commit/0a393484b04ef83733788bda86bad8e17e3592c6))
+- **chore**(ci): Bump rust-lang/crates-io-auth-action from 1.0.5 to 1.0.6 - ([33c6a82](https://github.com/h-michael/kabu/commit/33c6a820b7e1ac4eed7ff724911c4e59e9e83576))
+- **fix**: Simplify trust path check for needless_bool - ([e1070fb](https://github.com/h-michael/kabu/commit/e1070fbe370b1afe5e31c7db5accda5a9fd45c2a))
+- **fix**: Replace unmaintained chrono with jiff - ([38f85d1](https://github.com/h-michael/kabu/commit/38f85d16b8bfc0a3bfa49cdfa40b5df585f7543e))
+- **chore**(ci): Bump softprops/action-gh-release from 3.0.3 to 3.0.4 - ([c01ed38](https://github.com/h-michael/kabu/commit/c01ed38d98c99320a4a9586c2fbe3060db766de5))
+- **chore**(ci): Bump EmbarkStudios/cargo-deny-action from 2.1.1 to 2.1.4 - ([c864361](https://github.com/h-michael/kabu/commit/c864361268d8cdc4359245a2235c607ab11e33cf))
+- **fix**(remove): Detect unpushed commits without upstream - ([bde7396](https://github.com/h-michael/kabu/commit/bde73962717d8902ec297119bc054f4202395d4d))
+- **chore**(ci): Bump softprops/action-gh-release from 3.0.4 to 3.0.6 - ([fee77ec](https://github.com/h-michael/kabu/commit/fee77ecc6207f9da63394d233a569211bc1de91a))
+- **chore**(ci): Bump EmbarkStudios/cargo-deny-action from 2.1.4 to 2.1.5 - ([2b623bd](https://github.com/h-michael/kabu/commit/2b623bd48c2e2d7e2959d9a70297e7bc23521c65))
+- **chore**(deps): Bump walkdir from 2.5.1 to 3.1.1 - ([4c97a7c](https://github.com/h-michael/kabu/commit/4c97a7c2d6ee318d3f4c62ab746d3dad935abe61))
+- **chore**(ci): Bump softprops/action-gh-release from 3.0.6 to 3.1.0 - ([2d3d71d](https://github.com/h-michael/kabu/commit/2d3d71d1c21a00d5cc6eda60bb4f78a28a5e7934))
 ## [0.7.1](https://github.com/h-michael/kabu/compare/v0.7.0..v0.7.1) - 2026-07-28
 
 
